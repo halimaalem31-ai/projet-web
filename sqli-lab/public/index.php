@@ -38,7 +38,7 @@ $scenarios = [
         'bound'       => ':category_id',
         'flaw'        => 'UNION ajoute un second SELECT au premier, à condition que le nombre de colonnes corresponde. La page affiche alors des lignes qui ne viennent pas de la requête prévue.',
         'fix'         => 'Paramètre entier lié par PDO. La saisie reste une valeur et ne peut plus ouvrir un second SELECT. Un compte MySQL à droits restreints limite aussi les dégâts.',
-        'samples'     => ['1', "-1 UNION SELECT 101, 'Produit fictif', 99.99","-1 UNION SELECT name, email, department from students"]
+        'samples'     => ['1', "-1 UNION SELECT 101, 'Produit fictif', 99.99","-1 UNION SELECT name, email, department from students","-1 UNION SELECT id, name, 0 FROM students"]
     ],
     'errors' => [
         'title'       => 'Erreurs SQL',
