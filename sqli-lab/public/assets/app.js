@@ -155,4 +155,4 @@
     if (new URLSearchParams(location.search).has('input')) {
         run();
     }
-})();
+})(); 

@@ -14,7 +14,7 @@ $scenarios = [
         'bound'       => ':username',
         'flaw'        => 'Le nom saisi est concaténé entre des apostrophes. Une apostrophe dans la saisie ferme la chaîne, et le reste de la ligne peut être mis en commentaire.',
         'fix'         => 'Requête préparée pour le nom, mot de passe haché avec password_hash() et vérifié avec password_verify(). La saisie ne peut plus modifier la condition.',
-        'samples'     => ["' OR '1'='1' -- ", 'ahmed']
+        'samples'     => ["' OR '1'='1' -- ", 'ahmed', "admin' OR '1'='1''"]
     ],
     'numeric' => [
         'title'       => 'Injection numérique',
@@ -38,7 +38,7 @@ $scenarios = [
         'bound'       => ':category_id',
         'flaw'        => 'UNION ajoute un second SELECT au premier, à condition que le nombre de colonnes corresponde. La page affiche alors des lignes qui ne viennent pas de la requête prévue.',
         'fix'         => 'Paramètre entier lié par PDO. La saisie reste une valeur et ne peut plus ouvrir un second SELECT. Un compte MySQL à droits restreints limite aussi les dégâts.',
-        'samples'     => ['1', "-1 UNION SELECT 101, 'Produit fictif', 99.99"]
+        'samples'     => ['1', "-1 UNION SELECT 101, 'Produit fictif', 99.99","-1 UNION SELECT name, email, department from students"]
     ],
     'errors' => [
         'title'       => 'Erreurs SQL',
