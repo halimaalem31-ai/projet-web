@@ -603,8 +603,7 @@ ScenarioRunner::run(
             $column    = $names[$rank - 1] ?? 'name';
             $c['sql']  = "SELECT id, name, price FROM products ORDER BY $column $dir";
             $c['rows'] = $pdo->query($c['sql'])->fetchAll();
-            $c['message'] = 'Constante ' . $rank . ' → liste blanche : ' . $column . ' ' . $dir
-                . (isset($names[$rank - 1]) ? '' : ' (rang hors liste : tri par défaut)');
+            $c['message'] = '';
             return;
         }
 
@@ -616,8 +615,7 @@ ScenarioRunner::run(
                       . '-- Tri appliqué en PHP : ' . preg_replace('/\s+/', ' ', $requested) . ' ' . $dir . "\n"
                       . '-- (la saisie n’est jamais envoyée à MySQL)';
             $c['rows'] = $expression->sortRows($base, $dir === 'DESC');
-            $c['message'] = 'Expression évaluée en PHP et triée ' . $dir
-                . ' (nombres triés comme des nombres ; égalités départagées par name)';
+            $c['message'] = '';
             return;
         }
 
