@@ -24,7 +24,7 @@ services:
       DB_USER: lab_user      # droits SELECT uniquement
       DB_PASS: lab_pass
     ports:
-      - "127.0.0.1:8080:80"  # accès local uniquement
+      - "127.0.0.1:8081:80"  # accès local uniquement
     networks: [lab]
 
 networks:
