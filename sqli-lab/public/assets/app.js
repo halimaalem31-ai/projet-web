@@ -23,6 +23,7 @@
 
     // Champs complémentaires injectés selon le scénario
     var extra = null;
+    var extraGroup = null;
     function addExtra(labelText, el) {
         var group = document.createElement('div');
         group.className = 'form-group';
@@ -32,6 +33,7 @@
         group.appendChild(label);
         group.appendChild(el);
         input.closest('.form-group').after(group);
+        extraGroup = group;
         return el;
     }
     if (scenario === 'auth') {
@@ -46,12 +48,25 @@
         ['ASC', 'DESC'].forEach(function (v) {
             var o = document.createElement('option'); o.value = v; o.textContent = v; dir.appendChild(o);
         });
-        extra = { name: 'dir', el: addExtra('Sens du tri (utilisé en mode corrigé)', dir) };
+        extra = { name: 'dir', el: addExtra('Sens du tri', dir), onlyCorrected: true };
     }
 
     function currentMode() {
         return form.querySelector('input[name="mode"]:checked').value;
     }
+
+    // Le champ « Sens du tri » n'existe qu'en mode corrigé (liste blanche) ;
+    // en mode vulnérable, c'est à l'étudiant d'écrire ASC / DESC dans sa saisie.
+    function syncExtra() {
+        if (!extra || !extra.onlyCorrected) { return; }
+        var visible = currentMode() === 'corrected';
+        extraGroup.hidden = !visible;
+        extraGroup.style.display = visible ? '' : 'none';
+    }
+    form.querySelectorAll('input[name="mode"]').forEach(function (r) {
+        r.addEventListener('change', syncExtra);
+    });
+    syncExtra();
 
     function el(tag, text, style) {
         var n = document.createElement(tag);
@@ -120,7 +135,9 @@
         var params = new URLSearchParams();
         params.set('mode', currentMode());
         params.set(PARAM[scenario] || 'input', input.value);
-        if (extra) { params.set(extra.name, extra.el.value); }
+        if (extra && !(extra.onlyCorrected && currentMode() !== 'corrected')) {
+            params.set(extra.name, extra.el.value);
+        }
 
         button.disabled = true;
         button.textContent = 'Exécution…';
@@ -155,4 +172,4 @@
     if (new URLSearchParams(location.search).has('input')) {
         run();
     }
-})(); 
+})();

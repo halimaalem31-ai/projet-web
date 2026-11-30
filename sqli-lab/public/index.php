@@ -74,7 +74,7 @@ $scenarios = [
         'bound'       => ':id',
         'flaw'        => 'La réponse est identique, mais une condition qui déclenche SLEEP(1) allonge la durée. Le temps de réponse devient le canal d’information.',
         'fix'         => 'Avec une requête préparée, SLEEP() n’est jamais exécuté : la durée reste stable quelle que soit la saisie. Répétez les mesures pour écarter le bruit réseau.',
-        'samples'     => ['1', '1 AND SLEEP(1)']
+        'samples'     => ['1', '1 AND SLEEP(1)','1 OR SLEEP(1)--','1 AND SLEEP(1)--','11111111111111 AND SLEEP(1)-- ','1111111 OR IF((SELECT COUNT(*) FROM users)>3,SLEEP(1),0)--']
     ],
     'order_by' => [
         'title'       => 'ORDER BY',
@@ -86,7 +86,7 @@ $scenarios = [
         'bound'       => 'liste blanche',
         'flaw'        => 'Un nom de colonne fait partie de la structure SQL. PDO ne peut pas le lier comme une valeur, donc il est souvent concaténé tel quel.',
         'fix'         => 'Liste blanche : seules les colonnes name et price sont acceptées, tout le reste revient à name. Le sens ASC ou DESC se choisit de la même façon.',
-        'samples'     => ['name', 'price']
+        'samples'     => ['name', 'price','(SELECT 1)','IF(1=1,name,price)','(CASE WHEN 1=2 THEN name ELSE price END)']
     ]
 ];
 
