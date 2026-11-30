@@ -50,7 +50,7 @@ $scenarios = [
         'bound'       => ':name',
         'flaw'        => 'Le message d’exception PDO est renvoyé au navigateur : il peut révéler la requête, des noms de tables ou des chemins de fichiers.',
         'fix'         => 'Requête préparée, message générique côté client et détails écrits dans un journal serveur. Masquer l’erreur seule ne suffirait pas : la concaténation resterait.',
-        'samples'     => ["'", 'laptop']
+        'samples'     => ["'", 'laptop',"x' OR '1'='1","Ahmed' --"]
     ],
     'blind_boolean' => [
         'title'       => 'Blind booléenne',
@@ -62,7 +62,7 @@ $scenarios = [
         'bound'       => ':id',
         'flaw'        => 'La page affiche seulement « trouvé » ou « introuvable ». Une condition vraie ou fausse ajoutée à la requête change ce message, ce qui suffit pour déduire une information.',
         'fix'         => 'Paramètre validé et lié. Une condition ajoutée n’est plus évaluée : la réponse ne dépend plus de la saisie que par sa valeur.',
-        'samples'     => ['1', '1 AND 1=1', '1 AND 1=2']
+        'samples'     => ['1', '1 AND 1=1', '1 AND 1=2','19 AND 1=1',"admin' OR '1'='1' --",'Produit inexistant',"Clavier mécanique' AND '1'='2"]
     ],
     'blind_time' => [
         'title'       => 'Blind temporelle',
