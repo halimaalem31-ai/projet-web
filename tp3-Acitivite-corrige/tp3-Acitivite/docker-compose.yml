@@ -1,0 +1,28 @@
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:8080:80"        # accès local uniquement
+    environment:
+      DB_HOST: db
+      DB_NAME: sqli_lab
+      DB_USER: lab_user            # SELECT seulement (moindre privilège)
+      DB_PASS: lab_pass
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./public:/var/www/html
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root_lab_pass
+      MYSQL_DATABASE: sqli_lab
+    volumes:
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    # aucun port publié : la base n'est joignable que par le conteneur web
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot_lab_pass"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
