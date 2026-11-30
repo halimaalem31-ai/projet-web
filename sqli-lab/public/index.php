@@ -62,7 +62,7 @@ $scenarios = [
         'bound'       => ':id',
         'flaw'        => 'La page affiche seulement « trouvé » ou « introuvable ». Une condition vraie ou fausse ajoutée à la requête change ce message, ce qui suffit pour déduire une information.',
         'fix'         => 'Paramètre validé et lié. Une condition ajoutée n’est plus évaluée : la réponse ne dépend plus de la saisie que par sa valeur.',
-        'samples'     => ['1', '1 AND 1=1', '1 AND 1=2','19 AND 1=1',"admin' OR '1'='1' --",'Produit inexistant',"Clavier mécanique' AND '1'='2"]
+        'samples'     => ['1', '1 AND 1=1', '1 AND 1=2','19 AND 1=1',"122222 OR (SELECT COUNT(*) FROM users)>0 --"]
     ],
     'blind_time' => [
         'title'       => 'Blind temporelle',
