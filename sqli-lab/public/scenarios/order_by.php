@@ -612,8 +612,8 @@ ScenarioRunner::run(
         if ($expression !== null) {
             $base = $pdo->query('SELECT id, name, price FROM products ORDER BY id')->fetchAll();
             $c['sql'] = "SELECT id, name, price FROM products ORDER BY id\n"
-                      . '-- Tri appliqué en PHP : ' . preg_replace('/\s+/', ' ', $requested) . ' ' . $dir . "\n"
-                      . '-- (la saisie n’est jamais envoyée à MySQL)';
+                       . preg_replace('/\s+/', ' ', $requested) . ' ' . $dir . "\n";
+            
             $c['rows'] = $expression->sortRows($base, $dir === 'DESC');
             $c['message'] = '';
             return;

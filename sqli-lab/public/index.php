@@ -90,6 +90,14 @@ $scenarios = [
     ]
 ];
 
+/* Niveau de difficulté pédagogique (1 à 3) — affiché sur le tableau de bord. */
+$levels = [
+    'auth' => 1, 'numeric' => 1,
+    'union' => 2, 'errors' => 2, 'order_by' => 2,
+    'blind_boolean' => 3, 'blind_time' => 3,
+];
+$levelNames = [1 => 'Débutant', 2 => 'Intermédiaire', 3 => 'Avancé'];
+
 $selected = $_GET['scenario'] ?? '';
 $isValid  = array_key_exists($selected, $scenarios);
 $current  = $isValid ? $scenarios[$selected] : null;
@@ -346,13 +354,13 @@ function icon(array $paths, string $key, int $size = 22): string {
         html[data-theme="dark"] mark.slot { color: #070a14; }
 
         /* ---------- Tableau de bord : hero ---------- */
-        .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 56px; padding: 18px 0 36px; }
-        .hero h1 { font-size: clamp(36px, 4.6vw, 58px); line-height: 1.04; letter-spacing: -.035em; font-weight: 750; }
-        .hero .lead { margin-top: 20px; font-size: 18px; }
+        .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 44px; padding: 6px 0 32px; }
+        .hero h1 { font-size: clamp(28px, 2.9vw, 40px); line-height: 1.15; letter-spacing: -.025em; font-weight: 700; text-wrap: balance; }
+        .hero .lead { margin-top: 16px; font-size: 16px; line-height: 1.6; }
 
         .live-pill {
-            display: inline-flex; align-items: center; gap: 9px; margin-bottom: 20px;
-            padding: 6px 14px 6px 10px; border: 1px solid var(--line-strong); border-radius: 999px;
+            display: inline-flex; align-items: center; gap: 9px; margin-bottom: 16px;
+            padding: 5px 12px 5px 9px; border: 1px solid var(--line-strong); border-radius: 999px;
             background: var(--surface); color: var(--muted); font-size: 13.5px; font-weight: 600;
         }
 
@@ -393,11 +401,11 @@ function icon(array $paths, string $key, int $size = 22): string {
         .is-bad .pane-tag { color: var(--bad); }
         .is-good .pane-tag { color: var(--good); }
         .console pre {
-            margin: 0 0 8px; min-height: 116px; padding: 14px 16px; border-radius: var(--radius-sm);
+            margin: 0 0 8px; min-height: 92px; padding: 12px 14px; border-radius: var(--radius-sm);
             background: var(--code-bg); color: var(--code-ink); font-size: 13.5px; line-height: 1.7;
             white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05);
         }
-        .console pre.short { min-height: 92px; }
+        .console pre.short { min-height: 70px; }
         .param-line { display: block; color: #7f8cab; opacity: 0; transition: opacity .3s; }
         .param-line.on { opacity: 1; }
         .verdict {
@@ -521,6 +529,136 @@ function icon(array $paths, string $key, int $size = 22): string {
             body.is-home .kpi:nth-child(3) { --i: 8; } body.is-home .kpi:nth-child(4) { --i: 9; }
             body.is-home .card { animation-delay: calc(700ms + var(--i, 0) * 55ms); }
             @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+        }
+
+        /* ---------- Page d'accueil : compléments v3.1 ---------- */
+        .hero-text .btn svg { flex: none; transition: transform .2s; }
+        .hero-text .btn-primary:hover svg { transform: translateX(3px); }
+
+        .stack { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 28px; }
+        .stack-label { margin-right: 4px; color: var(--muted); font-size: 13px; }
+        .chip {
+            padding: 4px 11px; border: 1px solid var(--line-strong); border-radius: 999px;
+            background: var(--surface); color: var(--muted); font: 600 12.5px/1.4 var(--font-mono);
+        }
+
+        .how { margin-bottom: 44px; }
+        .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 0; padding: 0; list-style: none; }
+        .step {
+            position: relative; padding: 22px 22px 20px;
+            border: 1px solid var(--line); border-radius: var(--radius);
+            background: var(--surface); box-shadow: var(--shadow);
+        }
+        .step:not(:last-child)::after {
+            content: ""; position: absolute; top: 39px; right: -19px; width: 20px; height: 2px;
+            background: repeating-linear-gradient(90deg, var(--line-strong) 0 4px, transparent 4px 7px);
+        }
+        .step-n {
+            display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 14px;
+            border-radius: 11px; background: var(--grad-btn); color: #fff; font: 700 15px/1 var(--font-mono);
+        }
+        .step-tag {
+            position: absolute; top: 24px; right: 22px; padding: 3px 10px; border-radius: 999px;
+            border: 1px solid var(--line-strong); color: var(--muted); font-size: 12.5px; font-weight: 600;
+        }
+        .step-tag.t-bad  { color: var(--bad);  background: var(--bad-soft);  border-color: var(--bad-line); }
+        .step-tag.t-good { color: var(--good); background: var(--good-soft); border-color: var(--good-line); }
+        .step h3 { margin-bottom: 6px; font-size: 19px; }
+        .step p { color: var(--muted); font-size: 14.5px; }
+
+        .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; }
+
+        .card-meta { display: flex; align-items: center; gap: 12px; }
+        .level { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font: 600 12px/1 var(--font-ui); }
+        .level b { display: inline-flex; align-items: flex-end; gap: 2px; }
+        .level b i { width: 4px; border-radius: 2px; background: var(--line-strong); }
+        .level b i:nth-child(1) { height: 7px; }
+        .level b i:nth-child(2) { height: 10px; }
+        .level b i:nth-child(3) { height: 13px; }
+        .level.l1 b i:nth-child(-n+1),
+        .level.l2 b i:nth-child(-n+2),
+        .level.l3 b i:nth-child(-n+3) { background: var(--brand); }
+
+        @media (prefers-reduced-motion: no-preference) {
+            body.is-home .step {
+                animation: rise .6s cubic-bezier(.2, .8, .2, 1) backwards;
+                animation-delay: calc(450ms + var(--i, 0) * 80ms);
+            }
+        }
+        @media (max-width: 1100px) {
+            .steps { gap: 14px; }
+            .step:not(:last-child)::after { display: none; }
+        }
+        @media (max-width: 860px) {
+            .steps { grid-template-columns: 1fr; }
+            .filter-bar { width: 100%; }
+            .filters { max-width: 100%; overflow-x: auto; }
+            .filters button { white-space: nowrap; }
+        }
+        @media (max-width: 680px) {
+            .hero-text .btn { width: 100%; }
+            .level { font-size: 11.5px; }
+        }
+
+        /* ---------- Échelle typographique adaptée (écrans à zoom Windows 125-150 %) ---------- */
+        .page-content { padding: 26px 36px 56px; }
+        .hero-actions { margin-top: 22px; }
+        .hero-actions .btn { padding: 11px 18px; font-size: 14.5px; }
+        .stack { margin-top: 20px; }
+        .pane { padding: 14px 16px 12px 20px; }
+        .verdict { font-size: 13.5px; min-height: 2.6em; }
+        .kpi-value { font-size: 28px; }
+        .kpi-next .kpi-value { font-size: 19px; }
+        .grid-head h2 { font-size: 26px; }
+        .card h3 { font-size: 18px; }
+        .card p { font-size: 14px; }
+        .card { min-height: 196px; padding: 18px; }
+
+        /* ---------- Menu latéral : version compacte et plus lisible ---------- */
+        .sidebar { gap: 12px; padding: 18px 14px 14px; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .16) transparent; }
+        .sidebar::-webkit-scrollbar { width: 6px; }
+        .sidebar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .16); border-radius: 6px; }
+        .sidebar::-webkit-scrollbar-track { background: transparent; }
+        .brand { padding: 0 6px; gap: 11px; }
+        .brand-logo { width: 36px; height: 36px; font-size: 23px; }
+        .brand-text strong { font-size: 16px; }
+        .brand-text small { font-size: 12px; }
+
+        .navigation { gap: 1px; }
+        .nav-link { padding: 7px 10px; gap: 10px; font-size: 14.5px; transition: background .15s, color .15s, transform .15s; }
+        .nav-link:hover { transform: translateX(2px); }
+        .nav-link .nav-icon { width: 26px; }
+        .nav-link .scenario-number {
+            min-width: 26px; height: 22px; border-radius: 7px;
+            background: rgba(255, 255, 255, .05); font-size: 11.5px;
+        }
+        .nav-link.active .scenario-number { background: rgba(110, 127, 255, .3); color: #fff; }
+        .nav-link.seen::after {
+            content: "✓"; display: grid; place-items: center; flex: none;
+            width: 17px; height: 17px; margin-left: auto; border-radius: 50%;
+            background: rgba(53, 211, 160, .14); box-shadow: none;
+            color: #35d3a0; font-size: 10px; font-weight: 800; line-height: 1;
+        }
+        .sidebar-heading {
+            display: flex; align-items: center; justify-content: space-between;
+            margin: 14px 10px 6px; font-size: 11.5px; letter-spacing: .09em; text-transform: uppercase;
+        }
+        .sidebar-count {
+            padding: 1px 7px; border-radius: 99px; background: rgba(255, 255, 255, .07);
+            font-size: 11px; letter-spacing: 0;
+        }
+
+        .sidebar-bottom { padding: 12px 4px 0; }
+        .side-progress { margin: 0 0 10px; padding: 10px 12px 12px; }
+        .side-progress p { margin-bottom: 7px; font-size: 12.5px; }
+        .connection-status { gap: 10px; padding: 0 4px; }
+        .connection-status strong { font-size: 13px; }
+        .connection-status small { font-size: 12px; }
+
+        @media (max-height: 760px) {
+            .sidebar { gap: 8px; }
+            .nav-link { padding: 5px 10px; }
+            .sidebar-heading { margin-top: 8px; }
         }
 
         /* ---------- Pages de scénario ---------- */
@@ -684,7 +822,7 @@ function icon(array $paths, string $key, int $size = 22): string {
                 Tableau de bord
             </a>
 
-            <p class="sidebar-heading">Scénarios</p>
+            <p class="sidebar-heading"><span>Scénarios</span><span class="sidebar-count"><?= $total ?></span></p>
 
             <?php foreach ($scenarios as $key => $scenario): ?>
                 <a href="?scenario=<?= escape($key) ?>"
@@ -706,10 +844,9 @@ function icon(array $paths, string $key, int $size = 22): string {
                 <span class="status-indicator" aria-hidden="true"></span>
                 <div>
                     <strong>Environnement local</strong>
-                    <small>Docker · données fictives</small>
+                    <small>Docker · données fictives · v1.0</small>
                 </div>
             </div>
-            <p class="sidebar-version">Version 1.0</p>
         </div>
 
     </aside>
@@ -772,9 +909,19 @@ function icon(array $paths, string $key, int $size = 22): string {
                             préparée. Chaque scénario se teste dans les deux modes.
                         </p>
                         <div class="hero-actions">
-                            <a class="btn btn-primary" href="?scenario=numeric">Commencer par l’injection numérique</a>
+                            <a class="btn btn-primary" id="hero-cta" href="?scenario=numeric">
+                                <span id="hero-cta-text">Commencer par l’injection numérique</span>
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                            </a>
                             <a class="btn btn-ghost" href="#registre">Voir les <?= $total ?> scénarios</a>
                         </div>
+                        <ul class="stack" aria-label="Technologies utilisées">
+                            <li class="stack-label">Technologies</li>
+                            <li class="chip">PHP 8</li>
+                            <li class="chip">PDO</li>
+                            <li class="chip">MySQL</li>
+                            <li class="chip">Docker</li>
+                        </ul>
                     </div>
 
                     <div class="console" id="demo" aria-label="Démonstration : la même entrée sur une requête vulnérable puis corrigée">
@@ -802,6 +949,35 @@ function icon(array $paths, string $key, int $size = 22): string {
 
                     </div>
 
+                </section>
+
+                <section class="how" aria-labelledby="how-title">
+                    <div class="grid-head">
+                        <div>
+                            <h2 id="how-title">Une méthode en trois temps</h2>
+                            <p>Chaque scénario suit le même parcours : comprendre la faille, la provoquer, puis la corriger.</p>
+                        </div>
+                    </div>
+                    <ol class="steps">
+                        <li class="step" style="--i:0">
+                            <span class="step-n">1</span>
+                            <span class="step-tag t-bad">Mode vulnérable</span>
+                            <h3>Lire la requête</h3>
+                            <p>La saisie est collée dans le SQL. Observez où elle s’insère et pourquoi c’est dangereux.</p>
+                        </li>
+                        <li class="step" style="--i:1">
+                            <span class="step-n">2</span>
+                            <span class="step-tag">Test</span>
+                            <h3>Tester une entrée</h3>
+                            <p>Cliquez sur un exemple ou écrivez le vôtre, puis comparez la requête construite et le résultat.</p>
+                        </li>
+                        <li class="step" style="--i:2">
+                            <span class="step-n">3</span>
+                            <span class="step-tag t-good">Mode corrigé</span>
+                            <h3>Comparer la correction</h3>
+                            <p>Même entrée, requête préparée : la donnée reste une donnée et l’attaque n’a plus d’effet.</p>
+                        </li>
+                    </ol>
                 </section>
 
                 <section class="kpis" aria-label="Votre activité">
@@ -848,19 +1024,32 @@ function icon(array $paths, string $key, int $size = 22): string {
                             <h2 id="scn-title">Scénarios</h2>
                             <p>Choisissez un scénario pour lire la requête, tester une entrée et comparer les deux modes.</p>
                         </div>
-                        <div class="filters" role="group" aria-label="Filtrer les scénarios">
-                            <button type="button" data-filter="all" aria-pressed="true">Tous</button>
-                            <button type="button" data-filter="todo" aria-pressed="false">À tester</button>
-                            <button type="button" data-filter="seen" aria-pressed="false">Testés</button>
+                        <div class="filter-bar">
+                            <div class="filters" role="group" aria-label="Filtrer par état">
+                                <button type="button" data-filter="all" aria-pressed="true">Tous</button>
+                                <button type="button" data-filter="todo" aria-pressed="false">À tester</button>
+                                <button type="button" data-filter="seen" aria-pressed="false">Testés</button>
+                            </div>
+                            <div class="filters" role="group" aria-label="Filtrer par niveau">
+                                <button type="button" data-level-filter="all" aria-pressed="true">Tous niveaux</button>
+                                <?php foreach ($levelNames as $lvKey => $lvName): ?>
+                                    <button type="button" data-level-filter="<?= $lvKey ?>" aria-pressed="false"><?= escape($lvName) ?></button>
+                                <?php endforeach; ?>
+                            </div>
                         </div>
                     </div>
 
                     <div class="cards" id="cards">
-                        <?php $n = 0; foreach ($scenarios as $key => $scenario): $n++; ?>
-                            <a class="card" data-key="<?= escape($key) ?>" style="--i:<?= $n ?>" href="?scenario=<?= escape($key) ?>">
+                        <?php $n = 0; foreach ($scenarios as $key => $scenario): $n++; $lv = $levels[$key] ?? 1; ?>
+                            <a class="card" data-key="<?= escape($key) ?>" data-level="<?= $lv ?>" style="--i:<?= $n ?>" href="?scenario=<?= escape($key) ?>">
                                 <div class="card-top">
                                     <span class="card-ico"><?= icon($iconPaths, $key) ?></span>
-                                    <span class="card-num"><?= escape($scenario['icon']) ?></span>
+                                    <span class="card-meta">
+                                        <span class="level l<?= $lv ?>" title="Niveau : <?= escape($levelNames[$lv]) ?>">
+                                            <b aria-hidden="true"><i></i><i></i><i></i></b><?= escape($levelNames[$lv]) ?>
+                                        </span>
+                                        <span class="card-num"><?= escape($scenario['icon']) ?></span>
+                                    </span>
                                 </div>
                                 <h3><?= escape($scenario['title']) ?></h3>
                                 <p><?= escape($scenario['description']) ?></p>
@@ -1191,6 +1380,20 @@ function icon(array $paths, string $key, int $size = 22): string {
             $('kpi-next-title').textContent = 'Tout est testé';
             $('kpi-next-note').textContent = 'Rejouez un scénario dans l’autre mode.';
         }
+        const cta = $('hero-cta');
+        if (cta) {
+            const label = $('hero-cta-text');
+            if (!done) {
+                label.textContent = 'Commencer par l’injection numérique';
+                cta.href = '?scenario=numeric';
+            } else if (next) {
+                label.textContent = 'Reprendre : ' + titles[next];
+                cta.href = '?scenario=' + encodeURIComponent(next);
+            } else {
+                label.textContent = 'Tout est testé — rejouer le premier scénario';
+                cta.href = '?scenario=' + encodeURIComponent(keys[0]);
+            }
+        }
         applyFilter();
         firstPaint = false;
     }
@@ -1205,24 +1408,32 @@ function icon(array $paths, string $key, int $size = 22): string {
     }
 
     /* ---------- Filtres du tableau de bord ---------- */
-    let filter = 'all';
+    let filter = 'all', level = 'all';
     function applyFilter() {
         const cards = document.querySelectorAll('#cards .card[data-key]');
         if (!cards.length) { return; }
         let shown = 0;
         cards.forEach((card) => {
             const s = card.classList.contains('seen');
-            const ok = filter === 'all' || (filter === 'seen' && s) || (filter === 'todo' && !s);
+            const okState = filter === 'all' || (filter === 'seen' && s) || (filter === 'todo' && !s);
+            const ok = okState && (level === 'all' || card.dataset.level === level);
             card.hidden = !ok;
             if (ok) { shown++; }
         });
-        $('card-rules').hidden = filter !== 'all';
+        $('card-rules').hidden = filter !== 'all' || level !== 'all';
         $('cards-empty').hidden = shown > 0;
     }
-    document.querySelectorAll('.filters button').forEach((b) => {
+    document.querySelectorAll('.filters button[data-filter]').forEach((b) => {
         b.addEventListener('click', () => {
             filter = b.dataset.filter;
-            document.querySelectorAll('.filters button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+            document.querySelectorAll('.filters button[data-filter]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+            applyFilter();
+        });
+    });
+    document.querySelectorAll('.filters button[data-level-filter]').forEach((b) => {
+        b.addEventListener('click', () => {
+            level = b.dataset.levelFilter;
+            document.querySelectorAll('.filters button[data-level-filter]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
             applyFilter();
         });
     });
